@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Upload water sample images to detect turbidity using AI." />
+  <title>💧 Water Quality Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta http-equiv="Cache-Control" content="no-store" />
+</head>
+<body>
+
+  <main class="container">
+    <img src="{{ url_for('static', filename='Tata_logo.png') }}" class="logo" alt="Tata Logo">
+
+    <h1 class="title">💧 Water Turbidity Detector</h1>
+    <p class="tagline">Real-time turbidity Range Detection.</p>
+
+    <section class="capture-tips">
+      <h2>📸 Capture Tips</h2>
+      <ul>
+        <li>🧴 Use a clear glass placed on a white background.</li>
+        <li>💡 Ensure natural or soft white LED light — avoid shadows or warm light.</li>
+        <li>🎯 Keep focus sharp — avoid zooming or blurring.</li>
+        <li>🧊 Keep the glass centered in the frame, with full water visible.</li>
+        <li>🚫 Avoid reflections or background distractions.</li>
+      </ul>
+    </section>
+
+    <form method="POST" action="{{ url_for('index') }}" enctype="multipart/form-data">
+      <input type="file" name="image" id="imageInput" accept="image/*" required>
+      <button type="submit" id="predictBtn" disabled>Predict</button>
+    </form>
+
+    <!-- Spinner -->
+    <div id="spinner" class="spinner hidden"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden">⚠️ Please upload a valid image file.</div>
+
+    {% if image_url %}
+      <section class="result {{ result_class }}">
+        <h2>
+          <span class="emoji {{ result_class }}">
+            {% if result_class == 'safe' %}
+              😊
+            {% elif result_class == 'amber' %}
+              😐
+            {% elif result_class == 'warning' %}
+              😟
+            {% elif result_class == 'danger' %}
+              😢
+            {% else %}
+              💧
+            {% endif %}
+          </span>
+          {{ label }}
+        </h2>
+        <img src="{{ image_url }}" alt="Uploaded Image">
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const predictBtn = document.getElementById('predictBtn');
+    const spinner = document.getElementById('spinner');
+    const toast = document.getElementById('toast');
+
+    imageInput.addEventListener('change', () => {
+      predictBtn.disabled = !imageInput.files.length;
+    });
+
+    predictBtn.addEventListener('click', (e) => {
+      if (!imageInput.files.length) {
+        e.preventDefault();
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+        return;
+      }
+      spinner.classList.remove('hidden');
+    });
+
+    window.onload = () => {
+      document.querySelector('form').reset();
+    };
+  </script>
+
+</body>
+</html>
